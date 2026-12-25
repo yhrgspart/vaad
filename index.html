@@ -242,12 +242,14 @@ function remainingScroll(){
  const viewport=window.visualViewport;
  const visibleBottom=viewport?viewport.offsetTop+viewport.height:window.innerHeight;
  const footer=document.querySelector('footer');
- const limit=Math.min(visibleBottom,footer?footer.getBoundingClientRect().top:visibleBottom)-4;
+ // Require the complete bordered card, not merely its final line of text.
+ const limit=Math.min(visibleBottom,footer?footer.getBoundingClientRect().top:visibleBottom)-12;
  let bottom=0;
  document.querySelectorAll('#tag,#title,#body,#points .point,#points .agenda-card,#chapterIntro,#comparison,#note').forEach(el=>{
   if(el.hidden||!el.getClientRects().length||!el.textContent.trim())return;
-  const range=document.createRange();range.selectNodeContents(el);
-  for(const rect of range.getClientRects())bottom=Math.max(bottom,rect.bottom);
+  const rect=el.getBoundingClientRect();
+  // getBoundingClientRect includes padding, border, and rounded-card box.
+  bottom=Math.max(bottom,rect.bottom);
  });
  return Math.max(0,bottom-limit);
 }
@@ -270,8 +272,8 @@ function advance(explicitRestart=false){
  if(scrollBusy)return;
  if(!atBottom()){
   scrollBusy=true;updateReading();
-  const distance=Math.max(100,Math.floor((window.innerHeight-document.querySelector('footer').getBoundingClientRect().height)*.67));
-  window.scrollTo({top:window.scrollY+Math.min(distance,remainingScroll()),behavior:reduceMotion.matches?'instant':'smooth'});
+  const distance=remainingScroll();
+  window.scrollTo({top:window.scrollY+distance,behavior:reduceMotion.matches?'instant':'smooth'});
   scrollTimer=setTimeout(finishScroll,reduceMotion.matches?180:750);
   return;
  }
